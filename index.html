@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galaxy Esports</title>
+  <style>
+    body { font-family: Arial, sans-serif; background:#0a0a1a; color:#fff; margin:0; text-align:center; }
+    header { background:#111; padding:20px; }
+    header h1 { margin:0; color:#4af; }
+    nav a { margin:0 15px; color:#fff; text-decoration:none; }
+    nav a:hover { color:#4af; }
+    section { padding:40px; }
+    canvas { background:black; border:2px solid #4af; margin-top:20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>🌌 Galaxy Esports</h1>
+    <nav>
+      <a href="#storia">Storia</a>
+      <a href="#roster">Roster</a>
+      <a href="#giochi">Minigiochi</a>
+    </nav>
+  </header>https://panzerotto88.github.io/Prova-7/
+
+  <section id="storia">
+    <h2>📖 La nostra Storia</h2>
+    <p>Siamo un team nato per conquistare le stelle. Uniti dalla passione per i giochi e la competizione, il nostro motto è <b>#GoGalaxy</b>!</p>
+  </section>
+
+  <section id="roster">
+    <h2>👥 Il Team Completo</h2>
+    <p>Abbiamo tanti player fortissimi pronti a dare il massimo in ogni match!</p>
+    <ul style="list-style:none;padding:0;">
+      <li>🚀 Player1</li>
+      <li>🔥 Player2</li>
+      <li>⚡ Player3</li>
+      <li>🌟 Player4</li>
+      <li>...e molti altri!</li>
+    </ul>
+  </section>
+
+  <section id="giochi">
+    <h2>🎮 Minigiochi</h2>
+
+    <h3>⭐ Gioco della Stellina</h3>
+    <canvas id="starGame" width="300" height="300"></canvas>
+
+    <h3>🚀 Battaglia Spaziale</h3>
+    <canvas id="spaceGame" width="400" height="500"></canvas>
+  </section>
+
+  <script>
+    // --- Gioco Stellina interattivo con bonus ---
+    const starCanvas = document.getElementById("starGame");
+    const starCtx = starCanvas.getContext("2d");
+    let starX = 150, starY = 150;
+    const starSpeed = 5;
+    let starBlink = true;
+    let scoreStar = 0;
+
+    // Bonus
+    let bonusX = Math.random()*270 + 15;
+    let bonusY = Math.random()*270 + 15;
+
+    function drawStar() {
+      starCtx.clearRect(0, 0, 300, 300);
+
+      // Stellina lampeggiante
+      starCtx.fillStyle = starBlink ? "yellow" : "gold";
+      starCtx.beginPath();
+      starCtx.arc(starX, starY, 15, 0, Math.PI*2);
+      starCtx.fill();
+
+      // Disegna bonus
+      starCtx.fillStyle = "orange";
+      starCtx.beginPath();
+      starCtx.arc(bonusX, bonusY, 10, 0, Math.PI*2);
+      starCtx.fill();
+
+      // Mostra punteggio
+      starCtx.fillStyle = "white";
+      starCtx.font = "14px Arial";
+      starCtx.fillText("Punti: " + scoreStar, 10, 20);
+    }
+
+    document.addEventListener("keydown", e=>{
+      if(e.key==="ArrowLeft" && starX>15) starX -= starSpeed;
+      if(e.key==="ArrowRight" && starX<285) starX += starSpeed;
+      if(e.key==="ArrowUp" && starY>15) starY -= starSpeed;
+      if(e.key==="ArrowDown" && starY<285) starY += starSpeed;
+
+      // Collisione bonus
+      if(Math.abs(starX - bonusX) < 20 && Math.abs(starY - bonusY) < 20){
+        scoreStar += 10;
+        bonusX = Math.random()*270 + 15;
+        bonusY = Math.random()*270 + 15;
+      }
+
+      drawStar();
+    });
+
+    setInterval(()=>{ starBlink = !starBlink; drawStar(); }, 500);
+    drawStar();
+
+    // --- Gioco Astronave ---
+    const spaceCanvas = document.getElementById("spaceGame");
+    const ctx = spaceCanvas.getContext("2d");
+    ctx.font = "16px Arial";
+
+    let ship = { x:200, y:450, w:40, h:20, bullets:[] };
+    let enemies = [];
+    let meteors = [];
+    let lives = 10;
+    let score = 0;
+
+    function spawnEnemy() { enemies.push({x:Math.random()*360,y:0,w:30,h:20}); }
+    function spawnMeteor() { meteors.push({x:Math.random()*380,y:0,r:15}); }
+
+    document.addEventListener("keydown", e=>{
+      if(e.key==="ArrowLeft" && ship.x>0) ship.x-=20;
+      if(e.key==="ArrowRight" && ship.x<360) ship.x+=20;
+      if(e.key===" ") ship.bullets.push({x:ship.x+18,y:ship.y});
+    });
+
+    function gameLoop() {
+      ctx.clearRect(0,0,400,500);
+
+      // Navetta
+      ctx.fillStyle="cyan";
+      ctx.fillRect(ship.x,ship.y,ship.w,ship.h);
+
+      // Proiettili
+      ctx.fillStyle="lime";
+      ship.bullets.forEach((b,i)=>{
+        b.y-=5;
+        ctx.fillRect(b.x,b.y,4,10);
+        if(b.y<0) ship.bullets.splice(i,1);
+      });
+
+      // Nemici
+      ctx.fillStyle="red";
+      enemies.forEach((en,i)=>{
+        en.y+=2;
+        ctx.fillRect(en.x,en.y,en.w,en.h);
+        if(en.y>500) enemies.splice(i,1);
+      });
+
+      // Meteore
+      ctx.fillStyle="orange";
+      meteors.forEach((m,i)=>{
+        m.y+=3;
+        ctx.beginPath(); ctx.arc(m.x,m.y,m.r,0,Math.PI*2); ctx.fill();
+        if(m.y>500) meteors.splice(i,1);
+      });
+
+      // Collisioni proiettile -> nemico
+      enemies.forEach((en,ei)=>{
+        ship.bullets.forEach((b,bi)=>{
+          if(b.x < en.x + en.w && b.x > en.x && b.y < en.y + en.h && b.y > en.y){
+            enemies.splice(ei,1);
+            ship.bullets.splice(bi,1);
+            score += 10;
+          }
+        });
+        // Collisione navetta -> nemico
+        if(ship.x < en.x + en.w && ship.x + ship.w > en.x && ship.y < en.y + en.h && ship.y + ship.h > en.y){
+          enemies.splice(ei,1);
+          lives--;
+        }
+      });
+
+      // Collisione navetta -> meteore
+      meteors.forEach((m,mi)=>{
+        if(ship.x < m.x + m.r && ship.x + ship.w > m.x - m.r && ship.y < m.y + m.r && ship.y + ship.h > m.y - m.r){
+          meteors.splice(mi,1);
+          lives--;
+        }
+      });
+
+      // HUD
+      ctx.fillStyle="white";
+      ctx.fillText("Vite: "+lives,10,20);
+      ctx.fillText("Punteggio: "+score,300,20);
+
+      if(lives>0) requestAnimationFrame(gameLoop);
+      else ctx.fillText("GAME OVER",150,250);
+    }
+
+    setInterval(spawnEnemy,2000);
+    setInterval(spawnMeteor,3000);
+    gameLoop();
+  </script>
+</body>
+</html>
